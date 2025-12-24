@@ -1,0 +1,71 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Clone Contact: {{ email.emailAddress }}</h2>
+      <button class="close-btn" (click)="onClose()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Cloning email address and configurations...</p>
+      </div>
+
+      <!-- Clone Form -->
+      <form [formGroup]="cloneForm" (ngSubmit)="cloneNotifications()" *ngIf="!loading">
+        <div class="form-group">
+          <label for="newEmailAddress">New Email Address *</label>
+          <input 
+            type="email" 
+            id="newEmailAddress"
+            formControlName="newEmailAddress"
+            class="form-control"
+            placeholder="Enter new email address"
+            (keydown)="onEnterKey($event)">
+          <div 
+            *ngIf="cloneForm.get('newEmailAddress')?.invalid && cloneForm.get('newEmailAddress')?.touched"
+            class="error-message">
+            <span *ngIf="cloneForm.get('newEmailAddress')?.errors?.['required']">
+              Email address is required
+            </span>
+            <span *ngIf="cloneForm.get('newEmailAddress')?.errors?.['email']">
+              Invalid email format
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="enabled" [value]="1">
+            <span>Enable email address</span>
+          </label>
+        </div>
+
+        <div class="info-box">
+          <p><strong>Note:</strong> This will create a new email address and copy all notification configurations from:</p>
+          <p class="source-email">{{ email.emailAddress }}</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button 
+        class="btn btn-primary" 
+        (click)="cloneNotifications()"
+        [disabled]="cloneForm.invalid || loading">
+        Clone
+      </button>
+      <button class="btn btn-secondary" (click)="onClose()">Cancel</button>
+    </div>
+  </div>
+</div>
+

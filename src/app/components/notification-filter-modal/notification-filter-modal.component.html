@@ -1,0 +1,76 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Notification Filter: {{ notificationType.notificationType }}</h2>
+      <button class="close-btn" (click)="onClose()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Updating configuration...</p>
+      </div>
+
+      <!-- Configuration Options -->
+      <div class="config-options" *ngIf="!loading">
+        <!-- General Notification -->
+        <div class="config-option">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="isGeneralEnabled"
+              (change)="toggleGeneralNotification()">
+            <span>General Notification (All Partners, All Locations)</span>
+          </label>
+        </div>
+
+        <!-- All Partners -->
+        <div class="config-option" *ngIf="notificationType.showTp === 1">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="allPartnersEnabled"
+              (change)="toggleAllPartners()">
+            <span>All Trading Partners</span>
+          </label>
+        </div>
+
+        <!-- All Warehouses (requires partner selection) -->
+        <div class="config-option" *ngIf="notificationType.showRwh === 1 && notificationType.showTp === 1">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="allWarehousesEnabled"
+              (change)="toggleAllWarehouses(0)">
+            <span>All Warehouses (Select Partner First)</span>
+          </label>
+        </div>
+
+        <!-- All Partners and Warehouses -->
+        <div class="config-option" *ngIf="notificationType.showTp === 1 && notificationType.showRwh === 1">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="allPartnersAndWarehousesEnabled"
+              (change)="toggleAllPartnersAndWarehouses()">
+            <span>All Partners and All Warehouses</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="onClose()">Close</button>
+    </div>
+  </div>
+</div>
+

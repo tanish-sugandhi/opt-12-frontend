@@ -1,0 +1,165 @@
+<div class="notification-config-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>Notification Configuration</h1>
+    <button class="btn btn-primary" (click)="openAddEmailModal()">
+      <i class="icon-add"></i> Add Email Address
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+    <button class="close" (click)="errorMessage = null">&times;</button>
+  </div>
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Email Addresses List -->
+  <div class="email-list-container" *ngIf="!loading">
+    <h2>Email Addresses</h2>
+    <div class="email-list">
+      <div 
+        *ngFor="let email of emailAddresses" 
+        class="email-item"
+        [class.selected]="selectedEmailAddress?.emailAddressId === email.emailAddressId"
+        (click)="selectEmailAddress(email)">
+        <div class="email-info">
+          <div class="email-address">{{ email.emailAddress }}</div>
+          <div class="email-status">
+            <span [class.enabled]="email.enabled === 1" [class.disabled]="email.enabled === 0">
+              {{ email.enabled === 1 ? 'Enabled' : 'Disabled' }}
+            </span>
+          </div>
+        </div>
+        <div class="email-actions">
+          <button class="btn btn-sm btn-secondary" (click)="openEditEmailModal(email); $event.stopPropagation()">
+            Edit
+          </button>
+          <button 
+            class="btn btn-sm" 
+            [class.btn-danger]="email.enabled === 1"
+            [class.btn-success]="email.enabled === 0"
+            (click)="toggleEmailEnabled(email); $event.stopPropagation()">
+            {{ email.enabled === 1 ? 'Disable' : 'Enable' }}
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="requestDeleteConfirmation(email); $event.stopPropagation()">
+            Delete
+          </button>
+          <button class="btn btn-sm btn-primary" (click)="openCloneModal(email); $event.stopPropagation()">
+            Clone
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Types Configuration -->
+  <div class="notification-types-container" *ngIf="selectedEmailAddress && !loading">
+    <h2>Notification Types for {{ selectedEmailAddress.emailAddress }}</h2>
+    
+    <div *ngFor="let group of getNotificationGroups()" class="notification-group">
+      <h3>{{ group }}</h3>
+      <div class="notification-types-list">
+        <div 
+          *ngFor="let type of getNotificationTypesByGroup(group)" 
+          class="notification-type-item">
+          <div class="type-info">
+            <span class="type-name">{{ type.notificationType }}</span>
+            <span class="type-badges">
+              <span *ngIf="showsTradingPartners(type)" class="badge">TP</span>
+              <span *ngIf="showsDeliveryLocations(type)" class="badge">RWH</span>
+            </span>
+          </div>
+          <div class="type-actions">
+            <button 
+              class="btn btn-sm btn-primary" 
+              (click)="openNotificationFilterModal(selectedEmailAddress!, type)">
+              Setup
+            </button>
+            <button 
+              *ngIf="showsTradingPartners(type)"
+              class="btn btn-sm btn-secondary" 
+              (click)="openPartnerModal(selectedEmailAddress!, type)">
+              Filter Partners
+            </button>
+            <button 
+              *ngIf="showsDeliveryLocations(type)"
+              class="btn btn-sm btn-secondary" 
+              (click)="openLocationModal(selectedEmailAddress!, type, 0)">
+              Filter RWH
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Email Modal -->
+  <app-add-email-modal
+    *ngIf="showAddEmailModal"
+    [form]="addEmailForm"
+    (save)="createEmailAddress()"
+    (close)="closeModals()">
+  </app-add-email-modal>
+
+  <!-- Edit Email Modal -->
+  <app-edit-email-modal
+    *ngIf="showEditEmailModal"
+    [form]="editEmailForm"
+    [email]="selectedEmailAddress"
+    (save)="updateEmailAddress()"
+    (close)="closeModals()">
+  </app-edit-email-modal>
+
+  <!-- Delete Confirmation Modal -->
+  <app-delete-confirm-modal
+    *ngIf="showDeleteConfirmModal"
+    [confirmation]="deleteConfirmation"
+    (confirm)="deleteEmailAddress()"
+    (cancel)="closeModals()">
+  </app-delete-confirm-modal>
+
+  <!-- Notification Filter Modal -->
+  <app-notification-filter-modal
+    *ngIf="showNotificationFilterModal"
+    [email]="selectedEmailAddress!"
+    [notificationType]="selectedNotificationType!"
+    (close)="onModalClosed()"
+    (configChanged)="onNotificationConfigChanged()">
+  </app-notification-filter-modal>
+
+  <!-- Partner Selection Modal -->
+  <app-trading-partner-modal
+    *ngIf="showPartnerModal"
+    [email]="selectedEmailAddress!"
+    [notificationType]="selectedNotificationType!"
+    (close)="onModalClosed()"
+    (configChanged)="onNotificationConfigChanged()">
+  </app-trading-partner-modal>
+
+  <!-- Delivery Location Modal -->
+  <app-delivery-point-modal
+    *ngIf="showLocationModal"
+    [email]="selectedEmailAddress!"
+    [notificationType]="selectedNotificationType!"
+    (close)="onModalClosed()"
+    (configChanged)="onNotificationConfigChanged()">
+  </app-delivery-point-modal>
+
+  <!-- Clone Contact Modal -->
+  <app-clone-contact-modal
+    *ngIf="showCloneModal"
+    [email]="selectedEmailAddress!"
+    (close)="onModalClosed()"
+    (cloned)="loadEmailAddresses()">
+  </app-clone-contact-modal>
+</div>
+

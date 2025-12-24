@@ -1,0 +1,81 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Select Delivery Locations: {{ notificationType.notificationType }}</h2>
+      <button class="close-btn" (click)="onClose()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+      </div>
+
+      <!-- Partner Selection -->
+      <div class="partner-selection" *ngIf="!loading && tradingPartners.length > 0">
+        <label>Select Trading Partner:</label>
+        <select 
+          class="form-control" 
+          [(ngModel)]="selectedPartnerId"
+          (change)="loadDeliveryPoints(selectedPartnerId!)">
+          <option [value]="null">-- Select Partner --</option>
+          <option *ngFor="let partner of tradingPartners" [value]="partner.memberCompanyTo">
+            {{ partner.companyName }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Location List -->
+      <div class="location-list" *ngIf="!loading && selectedPartnerId">
+        <div class="select-all-control">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="selectAllChecked"
+              (change)="toggleSelectAll()">
+            <span>Select All Delivery Locations</span>
+          </label>
+        </div>
+
+        <div class="locations-container">
+          <div 
+            *ngFor="let location of deliveryPoints" 
+            class="location-item">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [checked]="isLocationSelected(location.memberCompanyLocationId)"
+                (change)="toggleLocation(location.memberCompanyLocationId)">
+              <span>
+                {{ location.locationName || location.memberCompanyLocationTypeName }}
+                <span class="location-type">({{ location.memberCompanyLocationTypeName }})</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="deliveryPoints.length === 0" class="empty-state">
+          <p>No delivery locations found for this partner.</p>
+        </div>
+      </div>
+
+      <div *ngIf="!selectedPartnerId && !loading" class="empty-state">
+        <p>Please select a trading partner to view delivery locations.</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="onClose()">Close</button>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,60 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Select Trading Partners: {{ notificationType.notificationType }}</h2>
+      <button class="close-btn" (click)="onClose()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+      </div>
+
+      <!-- Partner List -->
+      <div class="partner-list" *ngIf="!loading">
+        <div class="select-all-control">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="selectAllChecked"
+              (change)="toggleSelectAll()">
+            <span>Select All Trading Partners</span>
+          </label>
+        </div>
+
+        <div class="partners-container">
+          <div 
+            *ngFor="let partner of tradingPartners" 
+            class="partner-item">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [checked]="isPartnerSelected(partner.memberCompanyTo)"
+                (change)="togglePartner(partner.memberCompanyTo)">
+              <span>{{ partner.companyName }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="tradingPartners.length === 0" class="empty-state">
+          <p>No active trading partners found.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="onClose()">Close</button>
+    </div>
+  </div>
+</div>
+
